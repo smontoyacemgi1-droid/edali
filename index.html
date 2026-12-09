@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Universo para Edali ✨</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Parisienne&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            font-family: 'Montserrat', sans-serif;
+            color: #fff;
+            user-select: none;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .center-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+            width: 92%;
+            max-width: 680px;
+            padding: 32px 25px;
+            border-radius: 24px;
+            background: rgba(15, 12, 41, 0.42);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            box-shadow: 0 0 45px rgba(255, 105, 180, 0.25);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        h1 {
+            font-family: 'Parisienne', cursive;
+            font-size: clamp(3.2rem, 8vw, 5.2rem);
+            color: #ff9a9e;
+            text-shadow: 0 0 15px rgba(255, 154, 158, 0.8), 0 0 30px rgba(255, 105, 180, 0.6);
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+
+        .subtitle {
+            font-size: clamp(0.95rem, 2.3vw, 1.15rem);
+            line-height: 1.6;
+            color: #f8e1e7;
+            letter-spacing: 0.8px;
+            margin-bottom: 22px;
+        }
+
+        .timer-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 182, 193, 0.2);
+            border-radius: 16px;
+            padding: 16px 12px;
+            margin-top: 10px;
+        }
+
+        .timer-title {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffb6c1;
+            margin-bottom: 12px;
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .time-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-value {
+            font-size: clamp(1.1rem, 3vw, 1.55rem);
+            font-weight: 600;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 154, 158, 0.7);
+        }
+
+        .time-label {
+            font-size: 0.72rem;
+            color: #ffd1dc;
+            letter-spacing: 1px;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .hint {
+            position: fixed;
+            bottom: 18px;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.55);
+            letter-spacing: 1.2px;
+            pointer-events: none;
+            padding: 0 15px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -52%); }
+            50% { transform: translate(-50%, -48%); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="center-message">
+        <h1>Para ti, Edali</h1>
+        <p class="subtitle">En este universo infinito de estrellas y posibilidades, cada órbita, cada destello y cada rincón tiene un solo mensaje: <strong>Te amo</strong>.</p>
+        
+        <div class="timer-box">
+            <div class="timer-title">Desde el 4 de julio a las 2:00 PM ✨</div>
+            <div class="timer-grid">
+                <div class="time-unit">
+                    <span class="time-value" id="days">0</span>
+                    <span class="time-label">Días</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-value" id="hours">0.0</span>
+                    <span class="time-label">Horas</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-value" id="seconds">0</span>
+                    <span class="time-label">Segundos</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hint">Desliza para explorar • Toca la pantalla para crear destellos ✨</div>
+
+    <canvas id="universe"></canvas>
+
+    <script>
+        const startDate = new Date('2026-07-04T14:00:00');
+
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const secondsEl = document.getElementById('seconds');
+
+        function updateCounter() {
+            const now = new Date();
+            const diffMs = Math.max(0, now - startDate);
+            const totalSeconds = Math.floor(diffMs / 1000);
+            const totalHours = diffMs / (1000 * 60 * 60);
+            const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+            daysEl.textContent = totalDays.toLocaleString('en-US');
+            hoursEl.textContent = totalHours.toLocaleString('en-US', {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1
+            });
+            secondsEl.textContent = totalSeconds.toLocaleString('en-US');
+        }
+
+        updateCounter();
+        setInterval(updateCounter, 1000);
+
+        const canvas = document.getElementById('universe');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.targetX = (e.clientX - width / 2) * 0.0015;
+            mouse.targetY = (e.clientY - height / 2) * 0.0015;
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                mouse.targetX = (e.touches[0].clientX - width / 2) * 0.002;
+                mouse.targetY = (e.touches[0].clientY - height / 2) * 0.002;
+            }
+        });
+
+        const phrases = [
+            "Te amo", "Te amo Edali", "Eres mi universo", "Te amo ❤️", 
+            "Mi estrella favorita", "Siempre juntos", "Te amo infinito", 
+            "Mi vida", "Te amo ✨", "Eres mi todo"
+        ];
+
+        const colors = ["#ffffff", "#ffb6c1", "#ff69b4", "#ffd1dc", "#a2d2ff", "#cdb4db"];
+
+        class Star {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = (Math.random() - 0.5) * width * 2;
+                this.y = (Math.random() - 0.5) * height * 2;
+                this.z = Math.random() * width;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.z -= 1.5;
+                if (this.z <= 1) {
+                    this.reset();
+                    this.z = width;
+                }
+            }
+            draw() {
+                const sx = (this.x / this.z) * (width / 2) + width / 2;
+                const sy = (this.y / this.z) * (height / 2) + height / 2;
+                const radius = Math.max(0.1, (1 - this.z / width) * 3);
+
+                ctx.beginPath();
+                ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        class LoveWord {
+            constructor() { this.reset(true); }
+            reset(initial = false) {
+                this.x = (Math.random() - 0.5) * width * 2.5;
+                this.y = (Math.random() - 0.5) * height * 2.5;
+                this.z = initial ? Math.random() * width : width;
+                this.text = phrases[Math.floor(Math.random() * phrases.length)];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.z -= 2;
+                const cosX = Math.cos(mouse.x);
+                const sinX = Math.sin(mouse.x);
+                const cosY = Math.cos(mouse.y);
+                const sinY = Math.sin(mouse.y);
+
+                let x1 = this.x * cosX - this.z * sinX;
+                let z1 = this.z * cosX + this.x * sinX;
+                let y1 = this.y * cosY - z1 * sinY;
+
+                this.projX = x1;
+                this.projY = y1;
+
+                if (this.z <= 10) this.reset();
+            }
+            draw() {
+                const scale = (width / 2) / this.z;
+                const sx = this.projX * scale + width / 2;
+                const sy = this.projY * scale + height / 2;
+                const alpha = Math.min(1, (1 - this.z / width) * 1.5);
+                const fontSize = Math.max(8, Math.floor(26 * scale));
+
+                if (sx > -100 && sx < width + 100 && sy > -100 && sy < height + 100) {
+                    ctx.save();
+                    ctx.font = `300 ${fontSize}px 'Montserrat', sans-serif`;
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = alpha;
+                    ctx.shadowColor = this.color;
+                    ctx.shadowBlur = 10;
+                    ctx.fillText(this.text, sx, sy);
+                    ctx.restore();
+                }
+            }
+        }
+
+        let bursts = [];
+        class BurstParticle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.02 + 0.015;
+                this.text = Math.random() > 0.4 ? "❤️" : "Te amo";
+                this.size = Math.random() * 14 + 12;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.font = `${this.size}px 'Montserrat', sans-serif`;
+                ctx.fillStyle = "#ff9a9e";
+                ctx.fillText(this.text, this.x, this.y);
+                ctx.restore();
+            }
+        }
+
+        window.addEventListener('click', (e) => {
+            for (let i = 0; i < 18; i++) {
+                bursts.push(new BurstParticle(e.clientX, e.clientY));
+            }
+        });
+
+        const stars = Array.from({ length: 400 }, () => new Star());
+        const words = Array.from({ length: 85 }, () => new LoveWord());
+
+        function animate() {
+            ctx.fillStyle = 'rgba(9, 10, 15, 0.35)';
+            ctx.fillRect(0, 0, width, height);
+
+            mouse.x += (mouse.targetX - mouse.x) * 0.05;
+            mouse.y += (mouse.targetY - mouse.y) * 0.05;
+
+            stars.forEach(star => { star.update(); star.draw(); });
+            words.forEach(word => { word.update(); word.draw(); });
+
+            bursts = bursts.filter(b => b.alpha > 0);
+            bursts.forEach(b => { b.update(); b.draw(); });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
